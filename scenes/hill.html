@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <!-- Scene 1 "Over the hill" (6 s). Render: hyperframes render -c scenes/hill.html -o renders/hill.mp4 -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../vendor/three/build/three.module.js",
+          "three/addons/": "../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+    <script>
+      // Bridge between HyperFrames and the three.js scene in src/hill.js.
+      // HyperFrames fires "hf-seek" for every frame; until the models have loaded,
+      // waitUntil() holds the frame so nothing is captured half-built.
+      window.__sceneReady = new Promise((resolve) => (window.__resolveSceneReady = resolve));
+      window.addEventListener('hf-seek', (event) => {
+        const t = event.detail.time;
+        if (window.__renderAt) window.__renderAt(t);
+        else event.detail.waitUntil(window.__sceneReady.then(() => window.__renderAt(t)));
+      });
+    </script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #f6cfa2;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+      /* Soft darkening at the edges pulls the eye to the centre (same as the meeting scene). */
+      #vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse at 50% 48%, transparent 55%, rgba(30, 18, 10, 0.38) 100%);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="hill"
+      data-start="0"
+      data-duration="6"
+      data-width="1920"
+      data-height="1080"
+    >
+      <canvas id="stage" class="clip" data-layout-allow-overflow data-start="0" data-duration="6" data-track-index="0" width="1920" height="1080"></canvas>
+      <div id="vignette" class="clip" data-start="0" data-duration="6" data-track-index="1"></div>
+
+      <!-- ===== Sound ===== -->
+      <hf-audio-group id="sfx" data-volume="1.5" data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;highpass&quot;,&quot;id&quot;:&quot;hp&quot;,&quot;label&quot;:&quot;Remove rumble&quot;,&quot;params&quot;:{&quot;frequency&quot;:80}},{&quot;type&quot;:&quot;limiter&quot;,&quot;id&quot;:&quot;lim&quot;,&quot;label&quot;:&quot;Catch peaks&quot;,&quot;params&quot;:{&quot;limit&quot;:-1}}]}"></hf-audio-group>
+
+      <!-- Nature bed, soft and low: seconds 0-6 of the same birdsong and frogs clips the edit
+           (index.html) continues from 6 s, at the same level, so nothing jumps at the cut. -->
+      <hf-audio-group id="ambience" data-volume="0.7" data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;highshelf&quot;,&quot;id&quot;:&quot;soft&quot;,&quot;label&quot;:&quot;Soften (less hiss and chirp)&quot;,&quot;params&quot;:{&quot;frequency&quot;:5000,&quot;gain&quot;:-5}},{&quot;type&quot;:&quot;lowpass&quot;,&quot;id&quot;:&quot;lp&quot;,&quot;label&quot;:&quot;Roll off the top&quot;,&quot;params&quot;:{&quot;frequency&quot;:11000}}]}"></hf-audio-group>
+      <audio id="amb-birds" src="../assets/audio/birds.wav" data-start="0" data-duration="6" data-volume="1" data-fade-in="1.5" data-audio-group="ambience"></audio>
+      <audio id="amb-frogs" src="../assets/audio/frogs.wav" data-start="0" data-duration="6" data-volume="0.35" data-fade-in="2" data-audio-group="ambience"></audio>
+
+      <!-- Footsteps on the climb: the Walk clip runs at 0.8 speed from 0.3 s into it, so the feet
+           land every 0.833 s from 0.5725 s; each clip starts 20 ms before. Quiet while he's behind
+           the crest, louder as he comes towards the camera. -->
+      <audio id="hill-step-1" src="../assets/audio/step-1.wav" data-start="0.553" data-duration="0.45" data-volume="0.25" data-audio-group="sfx"></audio>
+      <audio id="hill-step-2" src="../assets/audio/step-2.wav" data-start="1.386" data-duration="0.45" data-volume="0.35" data-audio-group="sfx"></audio>
+      <audio id="hill-step-3" src="../assets/audio/step-3.wav" data-start="2.219" data-duration="0.45" data-volume="0.5" data-audio-group="sfx"></audio>
+      <audio id="hill-step-4" src="../assets/audio/step-4.wav" data-start="3.052" data-duration="0.45" data-volume="0.65" data-audio-group="sfx"></audio>
+      <audio id="hill-step-5" src="../assets/audio/step-1.wav" data-start="3.886" data-duration="0.45" data-volume="0.75" data-audio-group="sfx"></audio>
+      <audio id="hill-step-6" src="../assets/audio/step-2.wav" data-start="4.719" data-duration="0.45" data-volume="0.85" data-audio-group="sfx"></audio>
+      <audio id="hill-step-7" src="../assets/audio/step-3.wav" data-start="5.552" data-duration="0.448" data-volume="0.9" data-audio-group="sfx"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.set({}, {}, 6); // the root timeline spans the full 6 seconds
+      window.__timelines['hill'] = tl;
+      tl.seek(0);
+    </script>
+    <script type="module" src="../src/hill.js"></script>
+  </body>
+</html>

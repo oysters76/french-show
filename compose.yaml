@@ -1,0 +1,18 @@
+services:
+  # Studio preview in your browser: http://localhost:3002
+  studio:
+    build: .
+    image: french-show
+    network_mode: host
+    volumes:
+      - .:/work
+    command: hyperframes preview --foreground --no-open --port 3002
+
+  # Render every scene, then the edit:  docker compose run --rm render
+  # One scene only:  docker compose run --rm render hyperframes render -c scenes/hill.html -o renders/hill.mp4
+  render:
+    image: french-show
+    profiles: [tools]
+    volumes:
+      - .:/work
+    command: bash scripts/render-all.sh

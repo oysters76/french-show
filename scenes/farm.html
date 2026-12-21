@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <!-- Scene 3 "Comment ça va ?" (39 s). Render: hyperframes render -c scenes/farm.html -o renders/farm.mp4 -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../vendor/three/build/three.module.js",
+          "three/addons/": "../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+    <script>
+      // Bridge between HyperFrames and the three.js scene in src/farm.js.
+      // HyperFrames fires "hf-seek" for every frame; until the models have loaded,
+      // waitUntil() holds the frame so nothing is captured half-built.
+      window.__sceneReady = new Promise((resolve) => (window.__resolveSceneReady = resolve));
+      window.addEventListener('hf-seek', (event) => {
+        const t = event.detail.time;
+        if (window.__renderAt) window.__renderAt(t);
+        else event.detail.waitUntil(window.__sceneReady.then(() => window.__renderAt(t)));
+      });
+    </script>
+    <style>
+      :root {
+        --ink: #fff8ec;
+        --font-display: 'DejaVu Serif', Georgia, serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #f6cfa2;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        font-family: var(--font-display);
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+      /* Soft darkening at the edges pulls the eye to the centre. */
+      #vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse at 50% 48%, transparent 55%, rgba(30, 18, 10, 0.38) 100%);
+      }
+      /* Subtitles: what is said, in French, with the English under it, while it is said. */
+      .line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 96px;
+        text-align: center;
+        color: var(--ink);
+        text-shadow: 0 5px 26px rgba(40, 20, 0, 0.55);
+      }
+      .line .fr {
+        display: block;
+        font-size: 84px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        line-height: 1.1;
+      }
+      .line .en {
+        display: block;
+        margin-top: 10px;
+        font-size: 36px;
+        font-style: italic;
+        opacity: 0.92;
+      }
+      .line .who {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 24px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        opacity: 0.75;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="farm"
+      data-start="0"
+      data-duration="39"
+      data-width="1920"
+      data-height="1080"
+    >
+      <canvas id="stage" class="clip" data-layout-allow-overflow data-start="0" data-duration="39" data-track-index="0" width="1920" height="1080"></canvas>
+      <div id="vignette" class="clip" data-start="0" data-duration="39" data-track-index="1"></div>
+
+      <!-- Subtitles: the exchange three times, each line as it is said (LINES in src/farm.js + 0.2 s). -->
+      <p id="line-1" class="clip line" data-start="6.45" data-duration="2.4" data-track-index="2">
+        <span class="who">Le fermier</span><span class="fr">Comment ça va&nbsp;?</span><span class="en">How are you?</span>
+      </p>
+      <p id="line-2" class="clip line" data-start="9.75" data-duration="2.4" data-track-index="3">
+        <span class="who">L'explorateur</span><span class="fr">Ça va&nbsp;!</span><span class="en">I'm fine!</span>
+      </p>
+      <p id="line-3" class="clip line" data-start="13.25" data-duration="2.4" data-track-index="2">
+        <span class="who">Le fermier</span><span class="fr">Comment ça va&nbsp;?</span><span class="en">How are you?</span>
+      </p>
+      <p id="line-4" class="clip line" data-start="16.75" data-duration="2.4" data-track-index="3">
+        <span class="who">L'explorateur</span><span class="fr">Ça va&nbsp;!</span><span class="en">I'm fine!</span>
+      </p>
+      <p id="line-5" class="clip line" data-start="20.25" data-duration="2.4" data-track-index="2">
+        <span class="who">Le fermier</span><span class="fr">Comment ça va&nbsp;?</span><span class="en">How are you?</span>
+      </p>
+      <p id="line-6" class="clip line" data-start="23.80" data-duration="2.4" data-track-index="3">
+        <span class="who">L'explorateur</span><span class="fr">Ça va&nbsp;!</span><span class="en">I'm fine!</span>
+      </p>
+
+      <!-- ===== Sound. Clips are cut by scripts/prepare-audio.sh; credits in README.md.
+           The birdsong bed is in the edit (index.html), so it runs unbroken across the cut. ===== -->
+      <!-- Buses: one level and effect chain per group. -->
+      <hf-audio-group id="sfx" data-volume="1.5" data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;highpass&quot;,&quot;id&quot;:&quot;hp&quot;,&quot;label&quot;:&quot;Remove rumble&quot;,&quot;params&quot;:{&quot;frequency&quot;:80}},{&quot;type&quot;:&quot;limiter&quot;,&quot;id&quot;:&quot;lim&quot;,&quot;label&quot;:&quot;Catch peaks&quot;,&quot;params&quot;:{&quot;limit&quot;:-1}}]}"></hf-audio-group>
+      <hf-audio-group id="voices" data-volume="1.7" data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;highpass&quot;,&quot;id&quot;:&quot;hp&quot;,&quot;label&quot;:&quot;Remove rumble&quot;,&quot;params&quot;:{&quot;frequency&quot;:100}},{&quot;type&quot;:&quot;peaking&quot;,&quot;id&quot;:&quot;pres&quot;,&quot;label&quot;:&quot;Clarity&quot;,&quot;params&quot;:{&quot;frequency&quot;:3000,&quot;gain&quot;:2,&quot;q&quot;:1}},{&quot;type&quot;:&quot;limiter&quot;,&quot;id&quot;:&quot;lim&quot;,&quot;label&quot;:&quot;Catch peaks&quot;,&quot;params&quot;:{&quot;limit&quot;:-1}}]}"></hf-audio-group>
+
+
+      <!-- Footsteps: one step on every foot contact of the walk (contacts every 0.667 s from 0.092 s;
+           the first is left out, so the first sound after the cut from scene 1 is the hoe in the soil,
+           and the next ones rise gently as he walks into view;
+           each clip starts 20 ms before the foot lands, so the crunch rises on the contact). The last one is softer as he slows into the stop. -->
+      <audio id="step-2" src="../assets/audio/step-2.wav" data-start="0.738" data-duration="0.45" data-volume="0.35" data-audio-group="sfx"></audio>
+      <audio id="step-3" src="../assets/audio/step-3.wav" data-start="1.405" data-duration="0.45" data-volume="0.5" data-audio-group="sfx"></audio>
+      <audio id="step-4" src="../assets/audio/step-4.wav" data-start="2.071" data-duration="0.45" data-volume="0.65" data-audio-group="sfx"></audio>
+      <audio id="step-5" src="../assets/audio/step-1.wav" data-start="2.738" data-duration="0.45" data-volume="0.75" data-audio-group="sfx"></audio>
+      <audio id="step-6" src="../assets/audio/step-2.wav" data-start="3.405" data-duration="0.45" data-volume="0.85" data-audio-group="sfx"></audio>
+      <audio id="step-7" src="../assets/audio/step-3.wav" data-start="4.071" data-duration="0.45" data-volume="0.85" data-audio-group="sfx"></audio>
+      <audio id="step-8" src="../assets/audio/step-4.wav" data-start="4.737" data-duration="0.45" data-volume="0.85" data-audio-group="sfx"></audio>
+      <audio id="step-9" src="../assets/audio/step-1.wav" data-start="5.404" data-duration="0.45" data-volume="0.85" data-audio-group="sfx"></audio>
+      <audio id="step-10" src="../assets/audio/step-2.wav" data-start="6.071" data-duration="0.45" data-volume="0.6" data-audio-group="sfx"></audio>
+
+      <!-- Footsteps as he walks on (from 32.7 s, same stride: contacts at 32.7 + 0.092 + k x 0.667 s),
+           loudest as he passes the farmer, then fading as he leaves the frame. -->
+      <audio id="step-out-1" src="../assets/audio/step-1.wav" data-start="32.772" data-duration="0.45" data-volume="0.75" data-audio-group="sfx"></audio>
+      <audio id="step-out-2" src="../assets/audio/step-2.wav" data-start="33.439" data-duration="0.45" data-volume="0.85" data-audio-group="sfx"></audio>
+      <audio id="step-out-3" src="../assets/audio/step-3.wav" data-start="34.105" data-duration="0.45" data-volume="0.9" data-audio-group="sfx"></audio>
+      <audio id="step-out-4" src="../assets/audio/step-4.wav" data-start="34.772" data-duration="0.45" data-volume="0.9" data-audio-group="sfx"></audio>
+      <audio id="step-out-5" src="../assets/audio/step-1.wav" data-start="35.439" data-duration="0.45" data-volume="0.85" data-audio-group="sfx"></audio>
+      <audio id="step-out-6" src="../assets/audio/step-2.wav" data-start="36.105" data-duration="0.45" data-volume="0.75" data-audio-group="sfx"></audio>
+      <audio id="step-out-7" src="../assets/audio/step-3.wav" data-start="36.772" data-duration="0.45" data-volume="0.62" data-audio-group="sfx"></audio>
+      <audio id="step-out-8" src="../assets/audio/step-4.wav" data-start="37.439" data-duration="0.45" data-volume="0.5" data-audio-group="sfx"></audio>
+      <audio id="step-out-9" src="../assets/audio/step-1.wav" data-start="38.106" data-duration="0.45" data-volume="0.38" data-audio-group="sfx"></audio>
+
+      <!-- Spade strikes at (k + 0.32) x 1.583 s and 35.9 + (k + 0.32) x 1.583 s (src/farm.js logs them);
+           each dig clip starts 20 ms before its hit. -->
+      <audio id="dig-1" src="../assets/audio/dig-1.wav" data-start="0.487" data-duration="1.1" data-volume="1.05" data-audio-group="sfx"></audio>
+      <audio id="dig-2" src="../assets/audio/dig-2.wav" data-start="2.070" data-duration="1.1" data-volume="1.05" data-audio-group="sfx"></audio>
+      <audio id="dig-3" src="../assets/audio/dig-3.wav" data-start="3.653" data-duration="1.1" data-volume="1.05" data-audio-group="sfx"></audio>
+      <audio id="dig-again-1" src="../assets/audio/dig-1.wav" data-start="36.387" data-duration="1.1" data-volume="1.0" data-audio-group="sfx"></audio>
+      <audio id="dig-again-2" src="../assets/audio/dig-2.wav" data-start="37.970" data-duration="1.03" data-volume="1.0" data-audio-group="sfx"></audio>
+
+      <!-- The lines, three times: LINES in src/farm.js + 0.2 s (it logs them). Same recording each time. -->
+      <audio id="voice-farmer-cava-1" src="../assets/audio/voice-farmer-cava.wav" data-start="6.50" data-duration="0.82" data-volume="1" data-audio-group="voices"></audio>
+      <audio id="voice-explorer-cava-1" src="../assets/audio/voice-explorer-cava.wav" data-start="9.80" data-duration="0.62" data-volume="1" data-audio-group="voices"></audio>
+      <audio id="voice-farmer-cava-2" src="../assets/audio/voice-farmer-cava.wav" data-start="13.30" data-duration="0.82" data-volume="1" data-audio-group="voices"></audio>
+      <audio id="voice-explorer-cava-2" src="../assets/audio/voice-explorer-cava.wav" data-start="16.80" data-duration="0.62" data-volume="1" data-audio-group="voices"></audio>
+      <audio id="voice-farmer-cava-3" src="../assets/audio/voice-farmer-cava.wav" data-start="20.30" data-duration="0.82" data-volume="1" data-audio-group="voices"></audio>
+      <audio id="voice-explorer-cava-3" src="../assets/audio/voice-explorer-cava.wav" data-start="23.85" data-duration="0.62" data-volume="1" data-audio-group="voices"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      for (const [id, at] of [["#line-1", 6.45], ["#line-2", 9.75], ["#line-3", 13.25], ["#line-4", 16.75], ["#line-5", 20.25], ["#line-6", 23.8]]) {
+        tl.fromTo(id, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, at);
+        tl.to(id, { opacity: 0, y: -8, duration: 0.4, ease: 'power2.in' }, at + 2.0);
+      }
+      tl.set({}, {}, 39); // the root timeline spans the full 39 seconds
+      window.__timelines['farm'] = tl;
+      tl.seek(0);
+    </script>
+    <script type="module" src="../src/farm.js"></script>
+  </body>
+</html>

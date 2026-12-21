@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <!-- The edit: the scenes, rendered on their own, put one after the other.
+         Render the scenes first (scripts/render-all.sh does them all in order):
+           scenes/hill.html    -> renders/hill.mp4     scene 1 "Over the hill", 6 s
+           scenes/meeting.html -> renders/meeting.mp4  scene 2 "The meeting", 24 s
+           scenes/farm.html    -> renders/farm.mp4     scene 3 "Comment ça va ?", 39 s
+         then this file -> renders/french-show.mp4 (69 s). -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #120c07;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+      .scene {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        object-fit: contain;
+      }
+      /* The opening fade: from warm dark into the first scene. */
+      #fade-in {
+        position: absolute;
+        inset: 0;
+        background: #120c07;
+        pointer-events: none;
+        z-index: 3;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="69"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- Picture: scene 1, a straight cut to scene 2 at 6 s, and to scene 3 at 30 s. Each keeps its own action sounds. -->
+      <video id="scene-hill" class="clip scene" src="renders/hill.mp4" data-start="0" data-duration="6" data-track-index="0" data-has-audio="true" data-volume="1" data-fade-in="1.2" playsinline style="z-index: 1"></video>
+      <video id="scene-meeting" class="clip scene" src="renders/meeting.mp4" data-start="6" data-duration="24" data-track-index="0" data-has-audio="true" data-volume="1" playsinline style="z-index: 2"></video>
+      <video id="scene-farm" class="clip scene" src="renders/farm.mp4" data-start="30" data-duration="39" data-track-index="0" data-has-audio="true" data-volume="1" playsinline style="z-index: 2"></video>
+      <div id="fade-in" class="clip" data-start="0" data-duration="1.6" data-track-index="1"></div>
+
+      <!-- Birdsong bed from the cut on. Scene 1 carries seconds 0-6 of these same clips at the same
+           level; this picks up at second 6, so the birds run unbroken across the cut. It dips under
+           every "Bonjour" (lane times are from this clip's start, i.e. the meeting scene's own). -->
+      <hf-audio-group id="ambience" data-volume="0.7" data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;highshelf&quot;,&quot;id&quot;:&quot;soft&quot;,&quot;label&quot;:&quot;Soften (less hiss and chirp)&quot;,&quot;params&quot;:{&quot;frequency&quot;:5000,&quot;gain&quot;:-5}},{&quot;type&quot;:&quot;lowpass&quot;,&quot;id&quot;:&quot;lp&quot;,&quot;label&quot;:&quot;Roll off the top&quot;,&quot;params&quot;:{&quot;frequency&quot;:11000}}]}"></hf-audio-group>
+      <audio id="amb-birds" src="assets/audio/birds.wav" data-start="6" data-duration="24" data-media-start="6" data-track-index="2" data-volume="1" data-fade-out="1" data-audio-group="ambience" data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:1},{&quot;t&quot;:6.1,&quot;v&quot;:1},{&quot;t&quot;:6.4,&quot;v&quot;:0.6},{&quot;t&quot;:14.4,&quot;v&quot;:0.6},{&quot;t&quot;:15.0,&quot;v&quot;:1},{&quot;t&quot;:15.9,&quot;v&quot;:1},{&quot;t&quot;:16.2,&quot;v&quot;:0.6},{&quot;t&quot;:17.3,&quot;v&quot;:0.6},{&quot;t&quot;:17.8,&quot;v&quot;:1}]}]}"></audio>
+      <audio id="amb-frogs" src="assets/audio/frogs.wav" data-start="6" data-duration="24" data-media-start="6" data-track-index="3" data-volume="0.35" data-fade-out="1" data-audio-group="ambience" data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:1},{&quot;t&quot;:6.1,&quot;v&quot;:1},{&quot;t&quot;:6.4,&quot;v&quot;:0.6},{&quot;t&quot;:14.4,&quot;v&quot;:0.6},{&quot;t&quot;:15.0,&quot;v&quot;:1},{&quot;t&quot;:15.9,&quot;v&quot;:1},{&quot;t&quot;:16.2,&quot;v&quot;:0.6},{&quot;t&quot;:17.3,&quot;v&quot;:0.6},{&quot;t&quot;:17.8,&quot;v&quot;:1}]}]}"></audio>
+
+      <!-- Scene 3's bed: a later stretch of the same recordings, crossfading in over the last second
+           of scene 2 (lane times from this clip's start at 29 s: scene 3 time + 1). It dips under
+           the exchange, said three times (scene 3, 6.5-24.5 s). The frogs run out at 65 s. -->
+      <audio id="amb-birds-2" src="assets/audio/birds-2.wav" data-start="29" data-duration="40" data-track-index="4" data-volume="1" data-fade-in="1" data-fade-out="2" data-audio-group="ambience" data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:1},{&quot;t&quot;:7.2,&quot;v&quot;:1},{&quot;t&quot;:7.5,&quot;v&quot;:0.6},{&quot;t&quot;:25.5,&quot;v&quot;:0.6},{&quot;t&quot;:26.1,&quot;v&quot;:1}]}]}"></audio>
+      <audio id="amb-frogs-2" src="assets/audio/frogs-2.wav" data-start="29" data-duration="36" data-track-index="5" data-volume="0.35" data-fade-in="1" data-fade-out="3" data-audio-group="ambience" data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:1},{&quot;t&quot;:7.2,&quot;v&quot;:1},{&quot;t&quot;:7.5,&quot;v&quot;:0.6},{&quot;t&quot;:25.5,&quot;v&quot;:0.6},{&quot;t&quot;:26.1,&quot;v&quot;:1}]}]}"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo('#fade-in', { opacity: 1 }, { opacity: 0, duration: 1.5, ease: 'power1.inOut' }, 0);
+      tl.set({}, {}, 69); // the root timeline spans the full 69 seconds
+      window.__timelines['main'] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
