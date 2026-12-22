@@ -63,6 +63,7 @@ every "Bonjour" via a volume lane (`data-automation`).
 | `scenes/hill.html`, `scenes/meeting.html`, `scenes/farm.html` | The scenes: three.js canvas, vignette, titles, their sounds and GSAP timeline |
 | `src/hill.js`, `src/meeting.js`, `src/farm.js` | Each scene's layout, character timing and camera. `renderAt(t)` draws the frame at time `t` |
 | `src/config.js` | Every value to tweak by eye: colours, fog, sun, scatter, the hill (`hill`), the hoe |
+| `src/bubble.js` | The low-poly 3D speech bubble: `new SpeechBubble({ text, color, … })`, then `setText` / `setColor` / `setTextColor` / `setOutline`, and rotate it like any object |
 | `src/kit.js` | Building blocks: seeded random, ground (with optional hills), sky, lights, scatter, signpost, fields (cabbages, pumpkins), hoe, spade, characters |
 | `src/gestures.js` | Animation clips the models don't ship with (Shrug, Ask, Nod), built on Idle from hand-keyed bone rotations |
 | `scripts/render-all.sh`, `scripts/prepare-audio.sh` | Render scenes + edit; cut the sound clips |
