@@ -7,7 +7,8 @@
 //   27.2      the farmer nods; 31.0 both wave goodbye
 //   32.7–     the explorer walks on to the right, past the farmer, and out of frame
 //   34.9–     the farmer turns back to his patch and digs again from 35.9 s
-// The voice clips and subtitles in farm.html are placed on these times: move them together.
+// The voice clips in farm.html are placed on these times: move them together.
+// Each line pops up in a speech bubble over the speaker (SpeechCast, bubble.js).
 
 import * as THREE from 'three';
 import { config } from './config.js';
@@ -18,6 +19,7 @@ import {
   asset,
 } from './kit.js';
 import { addGesture, SHRUG, ASK, NOD } from './gestures.js';
+import { SpeechCast } from './bubble.js';
 
 window.THREE = THREE; // lets the HyperFrames three.js adapter see the loading manager
 
@@ -46,7 +48,7 @@ const T = {
 
 // The exchange, three times. Each line starts as the camera comes round to face the speaker
 // (farmer: the opening, then 13.0 and 20.0 s; explorer: 9.4, 16.5 and 23.6 s into each window).
-// The voice and subtitle in farm.html start VOICE_DELAY later: move them with these.
+// The voices in farm.html start VOICE_DELAY later: move them with these.
 const LINES = [
   ['farmer', 6.3], ['hero', 9.6],
   ['farmer', 13.1], ['hero', 16.6],
@@ -309,6 +311,21 @@ function placeCamera(t) {
   camera.lookAt(lookTarget);
 }
 
+// ---------- speech bubbles ----------
+// Each line of LINES pops up over whoever says it: farmer purple, explorer orange, as in scene 2.
+// The bubble shows a touch before the voice and stays a moment after the gesture.
+const B = config.bubbles;
+const cast = new SpeechCast({
+  scene, camera, ...B,
+  speakers: Object.fromEntries(['hero', 'farmer'].map((who) => [who, {
+    ...B[who], text: B.farm[who], head: attachToBone(who === 'hero' ? hero : farmer, 'Head', new THREE.Object3D()),
+  }])),
+  speeches: LINES.map(([who, at]) => ({
+    who, from: at + VOICE_DELAY - 0.12, until: at + (who === 'hero' ? SHRUG : ASK).duration + B.linger,
+  })),
+});
+cast.chooseSides((t) => { placeCharacters(t); placeCamera(t); });
+
 // ---------- frame ----------
 
 // Debug close-up, as in meeting.js: config.debug = { closeup: true, who: 'hero' | 'farmer', clip, angle }.
@@ -329,6 +346,8 @@ window.__renderAt = (t) => {
   } else placeCharacters(t);
   if (config.debug?.closeup) placeDebugCamera();
   else placeCamera(t);
+  camera.updateMatrixWorld(true);
+  cast.update(t);
   renderer.render(scene, camera);
 };
 window.__renderAt(window.__hfThreeTime ?? 0);

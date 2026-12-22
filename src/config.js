@@ -35,7 +35,8 @@ export const config = {
     digSpeed: 0.8, // the Interact clip slowed into a steady dig
   },
 
-  // Scene 2 (meeting.html): the "Bonjour !" speech bubbles (src/bubble.js) over each speaker.
+  // The speech bubbles (src/bubble.js) over each speaker: "Bonjour !" in scene 2 (meeting.html),
+  // the "Comment ça va ?" / "Ça va !" exchange in scene 3 (farm.html, words in `farm`).
   // White letters with a dark outline read on both colours, lit or in shade.
   bubbles: {
     text: 'BONJOUR !',
@@ -47,6 +48,7 @@ export const config = {
     underline: false, // the thin rule under the words
     farmer: { color: '#7b3fb8', ink: '#ffffff', outline: '#24093d', seed: 2 },
     hero: { color: '#ee7a2c', ink: '#ffffff', outline: '#4a1d02', seed: 5 },
+    farm: { farmer: 'COMMENT\nÇA VA ?', hero: 'ÇA VA !' }, // '\n' breaks a line
   },
 
   debug: null, // { closeup: true } holds the camera on the farmer, for checking the hoe

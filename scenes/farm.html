@@ -60,38 +60,6 @@
         pointer-events: none;
         background: radial-gradient(ellipse at 50% 48%, transparent 55%, rgba(30, 18, 10, 0.38) 100%);
       }
-      /* Subtitles: what is said, in French, with the English under it, while it is said. */
-      .line {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 96px;
-        text-align: center;
-        color: var(--ink);
-        text-shadow: 0 5px 26px rgba(40, 20, 0, 0.55);
-      }
-      .line .fr {
-        display: block;
-        font-size: 84px;
-        font-weight: 700;
-        letter-spacing: 0.01em;
-        line-height: 1.1;
-      }
-      .line .en {
-        display: block;
-        margin-top: 10px;
-        font-size: 36px;
-        font-style: italic;
-        opacity: 0.92;
-      }
-      .line .who {
-        display: block;
-        margin-bottom: 8px;
-        font-size: 24px;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-        opacity: 0.75;
-      }
     </style>
   </head>
   <body>
@@ -105,26 +73,6 @@
     >
       <canvas id="stage" class="clip" data-layout-allow-overflow data-start="0" data-duration="39" data-track-index="0" width="1920" height="1080"></canvas>
       <div id="vignette" class="clip" data-start="0" data-duration="39" data-track-index="1"></div>
-
-      <!-- Subtitles: the exchange three times, each line as it is said (LINES in src/farm.js + 0.2 s). -->
-      <p id="line-1" class="clip line" data-start="6.45" data-duration="2.4" data-track-index="2">
-        <span class="who">Le fermier</span><span class="fr">Comment ça va&nbsp;?</span><span class="en">How are you?</span>
-      </p>
-      <p id="line-2" class="clip line" data-start="9.75" data-duration="2.4" data-track-index="3">
-        <span class="who">L'explorateur</span><span class="fr">Ça va&nbsp;!</span><span class="en">I'm fine!</span>
-      </p>
-      <p id="line-3" class="clip line" data-start="13.25" data-duration="2.4" data-track-index="2">
-        <span class="who">Le fermier</span><span class="fr">Comment ça va&nbsp;?</span><span class="en">How are you?</span>
-      </p>
-      <p id="line-4" class="clip line" data-start="16.75" data-duration="2.4" data-track-index="3">
-        <span class="who">L'explorateur</span><span class="fr">Ça va&nbsp;!</span><span class="en">I'm fine!</span>
-      </p>
-      <p id="line-5" class="clip line" data-start="20.25" data-duration="2.4" data-track-index="2">
-        <span class="who">Le fermier</span><span class="fr">Comment ça va&nbsp;?</span><span class="en">How are you?</span>
-      </p>
-      <p id="line-6" class="clip line" data-start="23.80" data-duration="2.4" data-track-index="3">
-        <span class="who">L'explorateur</span><span class="fr">Ça va&nbsp;!</span><span class="en">I'm fine!</span>
-      </p>
 
       <!-- ===== Sound. Clips are cut by scripts/prepare-audio.sh; credits in README.md.
            The birdsong bed is in the edit (index.html), so it runs unbroken across the cut. ===== -->
@@ -179,10 +127,6 @@
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
-      for (const [id, at] of [["#line-1", 6.45], ["#line-2", 9.75], ["#line-3", 13.25], ["#line-4", 16.75], ["#line-5", 20.25], ["#line-6", 23.8]]) {
-        tl.fromTo(id, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, at);
-        tl.to(id, { opacity: 0, y: -8, duration: 0.4, ease: 'power2.in' }, at + 2.0);
-      }
       tl.set({}, {}, 39); // the root timeline spans the full 39 seconds
       window.__timelines['farm'] = tl;
       tl.seek(0);
