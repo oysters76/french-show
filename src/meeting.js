@@ -3,7 +3,8 @@
 //   5.2–6.4   the Farmer stops, straightens up and turns; the Adventurer arrives
 //   6.2–14.5  they take turns waving and saying "Bonjour", whoever faces the camera (WAVES below)
 //   7.0–15.6  the camera circles them once, slowly
-//   16.0–17.7 the Adventurer's goodbye wave and "Bonjour"; the title appears with it
+//   16.0–17.7 the Adventurer's goodbye wave and "Bonjour"
+//   Every "Bonjour" pops up a low-poly speech bubble over the speaker: farmer purple, explorer orange
 //   17.8–     he walks off to the right, out of frame by ~22 s
 //   18.2–     the Farmer turns back to his field and hoes again from 19.2 s
 // renderAt(t) draws the frame for time t (seconds). HyperFrames calls it on every seek.
@@ -17,6 +18,7 @@ import {
   asset,
 } from './kit.js';
 import { addGesture, SHRUG, ASK } from './gestures.js';
+import { SpeechCast } from './bubble.js';
 
 window.THREE = THREE; // lets the HyperFrames three.js adapter see the loading manager
 
@@ -248,6 +250,18 @@ for (const [from, until] of [[0, T.workUntil], [T.workAgain, T.end]]) {
     strikes.push({ time, index: strikes.length, at: hoe.position.clone() });
   }
 }
+// ---------- speech bubbles ----------
+// A "Bonjour !" bubble pops up over whoever speaks, for each wave in WAVES (SpeechCast, bubble.js).
+// The voice starts VOICE_DELAY after the wave; the bubble a touch before it.
+const B = config.bubbles;
+const cast = new SpeechCast({
+  scene, camera, ...B,
+  speakers: Object.fromEntries(['hero', 'farmer'].map((who) => [who, {
+    ...B[who], text: B.text, head: attachToBone(who === 'hero' ? hero : farmer, 'Head', new THREE.Object3D()),
+  }])),
+  speeches: WAVES.map(([who, at, seconds]) => ({ who, from: at + VOICE_DELAY - 0.12, until: at + seconds + B.linger })),
+});
+
 console.log('[french-show] hoe strikes at', strikes.map((s) => s.time.toFixed(3)).join(', '));
 
 // ---------- camera ----------
@@ -288,6 +302,9 @@ function placeCamera(t) {
   camera.lookAt(lookTarget);
 }
 
+// Which side each speech bubble goes: towards the middle of the frame from the speaker.
+cast.chooseSides((t) => { placeCharacters(t); placeCamera(t); });
+
 // ---------- frame ----------
 
 // Debug close-up: set config.debug.closeup = true, take snapshots, set it back.
@@ -310,6 +327,8 @@ window.__renderAt = (t) => {
   } else placeCharacters(t);
   if (config.debug?.closeup) placeDebugCamera();
   else placeCamera(t);
+  camera.updateMatrixWorld(true);
+  cast.update(t);
   renderer.render(scene, camera);
 };
 window.__renderAt(window.__hfThreeTime ?? 0);

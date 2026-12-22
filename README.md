@@ -13,7 +13,7 @@ videos one after the other in HyperFrames.
 | # | Scene | File | Length | What happens |
 |---|---|---|---|---|
 | 1 | Over the hill | `scenes/hill.html`, `src/hill.js` | 6 s | Fade in. The explorer comes over a hill towards us: face first, then his body. A "Naples →" sign at screen right |
-| 2 | The meeting | `scenes/meeting.html`, `src/meeting.js` | 24 s | Straight cut. The farmer hoes, the explorer arrives, they wave and say "Bonjour" as the camera circles, he walks on, the farmer goes back to work |
+| 2 | The meeting | `scenes/meeting.html`, `src/meeting.js` | 24 s | Straight cut. The farmer hoes, the explorer arrives, they wave and say "Bonjour" as the camera circles, each "Bonjour" popping up in a low-poly speech bubble over the speaker (farmer purple, explorer orange), he walks on, the farmer goes back to work |
 | 3 | Comment ça va ? | `scenes/farm.html`, `src/farm.js` | 39 s | Straight cut. A second farmer digs his pumpkin patch at screen right; the explorer walks in. The camera circles them three times, and each time round the farmer asks "Comment ça va ?" and the explorer shrugs "Ça va !", each as the camera faces him, subtitled in French and English; he walks on past the farmer |
 
 ## Run it

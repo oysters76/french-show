@@ -35,6 +35,20 @@ export const config = {
     digSpeed: 0.8, // the Interact clip slowed into a steady dig
   },
 
+  // Scene 2 (meeting.html): the "Bonjour !" speech bubbles (src/bubble.js) over each speaker.
+  // White letters with a dark outline read on both colours, lit or in shade.
+  bubbles: {
+    text: 'BONJOUR !',
+    width: 1.15, // metres
+    lift: 0.85, // how far above the head bone the bubble's centre sits (m)
+    linger: 0.5, // seconds it stays after the wave ends
+    readableAt: 7, // beyond this camera distance (m) the bubble grows, so it reads in wide shots
+    glow: 0.35, // keeps the colour true when the bubble's front is in shade
+    underline: false, // the thin rule under the words
+    farmer: { color: '#7b3fb8', ink: '#ffffff', outline: '#24093d', seed: 2 },
+    hero: { color: '#ee7a2c', ink: '#ffffff', outline: '#4a1d02', seed: 5 },
+  },
+
   debug: null, // { closeup: true } holds the camera on the farmer, for checking the hoe
 
   // Scene 1 (hill.html): the explorer comes over a hill towards the camera.

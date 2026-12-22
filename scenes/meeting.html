@@ -60,30 +60,6 @@
         pointer-events: none;
         background: radial-gradient(ellipse at 50% 48%, transparent 55%, rgba(30, 18, 10, 0.38) 100%);
       }
-      #title {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 120px;
-        text-align: center;
-        color: var(--ink);
-        font-size: 104px;
-        font-weight: 700;
-        letter-spacing: 0.01em;
-        text-shadow: 0 6px 30px rgba(40, 20, 0, 0.45);
-      }
-      #subtitle {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 84px;
-        text-align: center;
-        color: var(--ink);
-        font-size: 34px;
-        font-style: italic;
-        opacity: 0.9;
-        text-shadow: 0 3px 16px rgba(40, 20, 0, 0.5);
-      }
     </style>
   </head>
   <body>
@@ -97,8 +73,6 @@
     >
       <canvas id="stage" class="clip" data-layout-allow-overflow data-start="0" data-duration="24" data-track-index="0" width="1920" height="1080"></canvas>
       <div id="vignette" class="clip" data-start="0" data-duration="24" data-track-index="1"></div>
-      <h1 id="title" class="clip" data-start="16.2" data-duration="7.8" data-track-index="2">Bonjour !</h1>
-      <p id="subtitle" class="clip" data-start="16.6" data-duration="7.4" data-track-index="3">Hello!</p>
 
       <!-- ===== Sound. Clips are cut by scripts/prepare-audio.sh; credits in README.md.
            The birdsong bed is in the edit (index.html), so it runs unbroken across the cut. ===== -->
@@ -152,9 +126,6 @@
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
-      tl.fromTo('#title', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' }, 16.2);
-      tl.fromTo('#subtitle', { opacity: 0, y: 16 }, { opacity: 0.9, y: 0, duration: 0.8, ease: 'power3.out' }, 16.6);
-      tl.to('#title, #subtitle', { opacity: 0, duration: 0.5, ease: 'power2.in' }, 23.4);
       tl.set({}, {}, 24); // the root timeline spans the full 24 seconds
       window.__timelines['meeting'] = tl;
       tl.seek(0);
